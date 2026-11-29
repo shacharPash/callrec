@@ -12,12 +12,12 @@
 set -euo pipefail
 
 APP_NAME="CallRec"
-APP_VERSION="1.5"
+APP_VERSION="1.6"
 APP_BUNDLE_ID="app.callrec.CallRec"
 # The certificate every CallRec release is signed with (sha256). The same certificate on every update
 # is what lets macOS keep the app's Microphone and System Audio Recording permissions.
-APP_CERT_SHA256=""
-APP_ZIP_SHA256="7fa01232fde6167ce43d028f2ff1d62c163c49651b4ace9577d221d353a802c6"
+APP_CERT_SHA256="8b94733dc5420aa47696365f8b3dc18bd461d178206ee4cf4886385b3cbc6184"
+APP_ZIP_SHA256="c7bebe8cd522b54d0ea88970e5d0335d220f6aa7db9690bd8a0eba229e9c4b2c"
 RELEASE_URL="${CALLREC_RELEASE_URL:-https://github.com/shacharPash/callrec/releases/download}"
 APP_DIR="/Applications"
 

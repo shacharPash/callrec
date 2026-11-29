@@ -19,6 +19,9 @@ final class Updater: ObservableObject {
     static let installScript = URL(string: "https://raw.githubusercontent.com/shacharPash/callrec/main/install.sh")!
     static let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     static let checkEvery: TimeInterval = 24 * 3600
+    /// The first version signed with the CallRec certificate. Updating to it from an older one makes macOS ask for
+    /// the two permissions once more; from then on every update is the same app to macOS and keeps them.
+    static let firstSignedVersion = "1.6"
 
     @Published private(set) var available: String?
     @Published private(set) var updating = false
@@ -111,14 +114,17 @@ final class Updater: ObservableObject {
         }
     }
 
-    /// The first launch after an update says so, since macOS may ask for the two permissions again.
+    /// The first launch after an update says so, and on the update to the first signed version, that macOS asks
+    /// for the two permissions one last time.
     private func announceUpdate() {
         let last = defaults.string(forKey: "lastRunVersion")
         defaults.set(Self.current, forKey: "lastRunVersion")
         guard let last, Self.isNewer(Self.current, than: last) else { return }
+        let body = Self.isNewer(Self.firstSignedVersion, than: last)
+            ? "macOS asks once more for Microphone and System Audio Recording: allow both. Later updates keep them."
+            : "Your Microphone and System Audio Recording permissions stay as they were."
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-            Self.notify("CallRec updated to \(Self.current)",
-                        "If macOS asks for Microphone and System Audio Recording, allow both.")
+            Self.notify("CallRec updated to \(Self.current)", body)
         }
     }
 
@@ -134,7 +140,7 @@ final class Updater: ObservableObject {
         let alert = NSAlert()
         alert.messageText = "Update CallRec to \(version)?"
         alert.informativeText = "CallRec closes, updates and opens again by itself, in about a minute. "
-            + "After that macOS may ask again for Microphone and System Audio Recording: allow both."
+            + "Your Microphone and System Audio Recording permissions stay as they are."
         alert.addButton(withTitle: "Update")
         alert.addButton(withTitle: "Cancel")
         NSApp.activate(ignoringOtherApps: true)

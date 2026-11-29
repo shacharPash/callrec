@@ -31,7 +31,7 @@ The first time CallRec opens it records a 5 second test, and macOS asks for **Mi
 Good to know about the install:
 
 - CallRec is not signed with an Apple developer account. Files downloaded with `curl` are not marked as downloaded from the internet, so macOS opens the app without the "Open Anyway" step. (If you download `CallRec.zip` from the Releases page in a browser instead, macOS blocks it the first time: open System Settings > Privacy & Security and click **Open Anyway**. Then choose **Finish setup** in the menu bar icon.)
-- The same missing developer signature means that to macOS every update is a new app, so after an update it may ask for Microphone and System Audio Recording again.
+- Instead, every version since 1.6 is signed with the same free self-signed certificate, and the installer refuses an app that is not. To macOS each update is then the same app, so it keeps the Microphone and System Audio Recording permissions. Updating from 1.5 or older, macOS asks for them once more.
 - Where the tools come from: uv is the official release from Astral. ffmpeg 9.0.2 (LGPL, only macOS frameworks) and whisper-cli 1.9.5 (Metal) are built from their official sources by [tools/build-tools.sh](tools/build-tools.sh), with one small ffmpeg fix in [tools/patches](tools/patches); callrec-mic, which records your mic through Apple's audio engine, is built from [tools/mic-helper](tools/mic-helper) by the same script; the exact sources, checksums and licenses are in `~/.callrec/licenses`. The models come from fixed revisions on Hugging Face.
 - To uninstall: if you turned on **Open at login**, turn it off in the menu first. Quit CallRec, delete it from Applications, then run this in Terminal to remove the `callrec` command, the tools and models, and the app settings:
 
@@ -49,7 +49,7 @@ Good to know about the install:
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/shacharPash/callrec/main/install.sh)"
 ```
 
-אחרי ההתקנה האפליקציה יושבת בשורת התפריטים. מתחילים הקלטה מהאייקון או עם Ctrl+Option+R, או מדליקים "Start automatically when a call starts" ואז כל שיחה (זום, מיט, סלאק, טימס, וואטסאפ ועוד) מוקלטת לבד: ההקלטה מתחילה כשהשיחה מתחילה, נעצרת כשהיא נגמרת, והתמלול מוכן כעבור כמה שניות. הקלטה שהתחלתם בעצמכם נמשכת עד שתעצרו אותה. עברית מתומללת עם ivrit.ai ואנגלית עם Whisper, והכל נשאר על המחשב. כשיש גרסה חדשה מגיעה התראה, ולעדכון לוחצים על העדכון בתפריט (או מריצים שוב את אותה פקודה), ואחרי עדכון ייתכן שמקוס יבקש שוב הרשאה למיקרופון ולהקלטת שמע.
+אחרי ההתקנה האפליקציה יושבת בשורת התפריטים. מתחילים הקלטה מהאייקון או עם Ctrl+Option+R, או מדליקים "Start automatically when a call starts" ואז כל שיחה (זום, מיט, סלאק, טימס, וואטסאפ ועוד) מוקלטת לבד: ההקלטה מתחילה כשהשיחה מתחילה, נעצרת כשהיא נגמרת, והתמלול מוכן כעבור כמה שניות. הקלטה שהתחלתם בעצמכם נמשכת עד שתעצרו אותה. עברית מתומללת עם ivrit.ai ואנגלית עם Whisper, והכל נשאר על המחשב. כשיש גרסה חדשה מגיעה התראה, ולעדכון לוחצים על העדכון בתפריט (או מריצים שוב את אותה פקודה). עדכונים שומרים על ההרשאות למיקרופון ולהקלטת שמע, ורק במעבר מגרסה 1.5 ומטה מקוס מבקש אותן פעם אחת נוספת.
 
 חשוב לדעת: בישראל מותר למשתתף בשיחה להקליט אותה, אבל במדינות אחרות ייתכן שצריך הסכמה של כל המשתתפים, ולמקום העבודה עשויים להיות כללים משלו. האחריות לעמוד בחוק ובכללים היא שלכם, ובמקרה של ספק כדאי לומר בתחילת השיחה שהיא מוקלטת.
 

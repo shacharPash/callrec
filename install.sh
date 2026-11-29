@@ -14,6 +14,9 @@ set -euo pipefail
 APP_NAME="CallRec"
 APP_VERSION="1.5"
 APP_BUNDLE_ID="app.callrec.CallRec"
+# The certificate every CallRec release is signed with (sha256). The same certificate on every update
+# is what lets macOS keep the app's Microphone and System Audio Recording permissions.
+APP_CERT_SHA256=""
 APP_ZIP_SHA256="7fa01232fde6167ce43d028f2ff1d62c163c49651b4ace9577d221d353a802c6"
 RELEASE_URL="${CALLREC_RELEASE_URL:-https://github.com/shacharPash/callrec/releases/download}"
 APP_DIR="/Applications"
@@ -112,12 +115,18 @@ app_running()   { pgrep -axq "$APP_NAME"; }
 recording_now() { pgrep -qf 'callrec-mic|ffmpeg .*-f avfoundation'; }
 
 verify_app() {
-  local app="$1" id version
+  local app="$1" id version signed_as certs="$WORK_DIR/signing-cert"
   id="$(plist_value "$app" CFBundleIdentifier)"
   [ "$id" = "$APP_BUNDLE_ID" ] || die "The downloaded app is not $APP_NAME (bundle id '$id')."
   version="$(app_version "$app")"
   [ "$version" = "$APP_VERSION" ] || die "The downloaded app is version $version, expected $APP_VERSION."
   codesign --verify --deep --strict "$app" >/dev/null 2>&1 || die "The signature of the downloaded $APP_NAME is broken."
+  signed_as="$(codesign -dv "$app" 2>&1 | sed -n 's/^Identifier=//p')"
+  [ "$signed_as" = "$APP_BUNDLE_ID" ] || die "The downloaded $APP_NAME is signed as '$signed_as', expected $APP_BUNDLE_ID."
+  rm -f "$certs"*
+  codesign -d --extract-certificates="$certs" "$app" >/dev/null 2>&1 || true
+  [ -f "${certs}0" ] && [ "$(sha256_of "${certs}0")" = "$APP_CERT_SHA256" ] \
+    || die "The downloaded $APP_NAME is not signed with the CallRec certificate."
 }
 
 refuse_while_recording() {
@@ -256,8 +265,8 @@ ${BOLD}How to use:${RESET}
   In the Terminal: callrec list, callrec doctor, callrec --help.
 
 ${BOLD}To update later:${RESET} choose Update in the CallRec menu when it shows up, or run the same
-command again. CallRec is not signed with an Apple developer account, so after an update macOS
-may ask for the two permissions again.
+command again. Every version is signed with the same certificate, so updates keep the two
+permissions. (Coming from CallRec 1.5 or older, macOS asks for them once more.)
 
 Recording laws differ by country. In Israel a participant may record a conversation they take
 part in; elsewhere you may need everyone's consent. Check your workplace policy too. You are

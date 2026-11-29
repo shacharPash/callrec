@@ -192,7 +192,7 @@ final class Engine: ObservableObject {
         let missing = missingPieces()
         if missing.isEmpty {
             // First launch: run the self-test, so permission prompts appear now and not during a call.
-            // A new build has a new signature, so macOS asks again: run the check on its first launch too.
+            // A new build runs it on its first launch too, so a permission macOS asks for again shows up now.
             let build = Self.buildID()
             let tested = UserDefaults.standard.bool(forKey: "selftestPassed")
                 && UserDefaults.standard.string(forKey: "selftestBuild") == build

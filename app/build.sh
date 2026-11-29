@@ -1,10 +1,21 @@
 #!/usr/bin/env bash
 # Builds CallRec.app (menu bar app) and a zip to share. Needs only the Xcode Command Line Tools.
+# Signs it with the free self-signed certificate SIGN_IDENTITY from the login keychain: every build signed
+# with it is the same app to macOS, so updates keep the Microphone and System Audio Recording permissions.
+# SIGN_IDENTITY=- signs ad hoc instead, for a build to try out on this Mac (release.sh refuses it).
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(cd .. && pwd)"
 OUT="$ROOT/build"
 APP="$OUT/CallRec.app"
+SIGN_IDENTITY="${SIGN_IDENTITY:-OpenSuperWhisper HE-EN Code Signing}"
+
+die() { printf '\nError: %s\n' "$1" >&2; exit 1; }
+
+if [ "$SIGN_IDENTITY" != "-" ]; then
+  security find-certificate -c "$SIGN_IDENTITY" >/dev/null 2>&1 \
+    || die "The signing certificate '$SIGN_IDENTITY' is not in the keychain. SIGN_IDENTITY=- builds an ad hoc signed app to try out."
+fi
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/engine"
@@ -28,8 +39,13 @@ cp Info.plist "$APP/Contents/Info.plist"
 cp "$ROOT/callrec" "$ROOT/setup.sh" "$APP/Contents/Resources/engine/"
 chmod +x "$APP/Contents/Resources/engine/"*
 
-echo "→ Signing (ad hoc)"
-codesign --force --deep --sign - "$APP"
+if [ "$SIGN_IDENTITY" = "-" ]; then
+  echo "→ Signing (ad hoc)"
+else
+  echo "→ Signing ($SIGN_IDENTITY)"
+fi
+codesign --force --deep --timestamp=none --sign "$SIGN_IDENTITY" "$APP"
+codesign --verify --deep --strict "$APP" || die "The signature check failed."
 
 ditto -c -k --keepParent "$APP" "$OUT/CallRec.zip"
 echo "✔ $APP"

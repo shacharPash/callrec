@@ -1,20 +1,21 @@
 #!/usr/bin/env bash
 # Builds CallRec.app (menu bar app) and a zip to share. Needs only the Xcode Command Line Tools.
-# Signs it with the free self-signed certificate SIGN_IDENTITY from the login keychain: every build signed
-# with it is the same app to macOS, so updates keep the Microphone and System Audio Recording permissions.
+# Signs it with the free self-signed certificate SIGN_IDENTITY from the login keychain (made once by
+# app/create-signing-cert.sh): every build signed with it is the same app to macOS, so updates keep the
+# Microphone and System Audio Recording permissions.
 # SIGN_IDENTITY=- signs ad hoc instead, for a build to try out on this Mac (release.sh refuses it).
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(cd .. && pwd)"
 OUT="$ROOT/build"
 APP="$OUT/CallRec.app"
-SIGN_IDENTITY="${SIGN_IDENTITY:-OpenSuperWhisper HE-EN Code Signing}"
+SIGN_IDENTITY="${SIGN_IDENTITY:-shacharPash Code Signing}"
 
 die() { printf '\nError: %s\n' "$1" >&2; exit 1; }
 
 if [ "$SIGN_IDENTITY" != "-" ]; then
   security find-certificate -c "$SIGN_IDENTITY" >/dev/null 2>&1 \
-    || die "The signing certificate '$SIGN_IDENTITY' is not in the keychain. SIGN_IDENTITY=- builds an ad hoc signed app to try out."
+    || die "The signing certificate '$SIGN_IDENTITY' is not in the keychain. Create it once with app/create-signing-cert.sh, or set SIGN_IDENTITY=- for an ad hoc signed app to try out."
 fi
 
 rm -rf "$APP"

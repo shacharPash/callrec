@@ -412,7 +412,13 @@ final class Library: ObservableObject {
                 self.load()
             }
         }
-        try? p.run()
+        do {
+            try p.run()
+        } catch {
+            // The engine could not start (not installed yet, say): don't leave the spinner on forever.
+            busy = false
+            NSAlert(error: error).runModal()
+        }
     }
 }
 
@@ -465,6 +471,11 @@ struct RecordingsView: View {
                     }
                     .padding(.vertical, 2)
                     .tag(e.id)
+                }
+            }
+            .overlay {
+                if library.filtered.isEmpty && !library.entries.isEmpty {
+                    ContentUnavailableView.search(text: library.query.trimmingCharacters(in: .whitespaces))
                 }
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 240)

@@ -120,6 +120,7 @@ Each call goes to `~/CallRecordings/<date>_<time>_<app>/`:
 ## Building and releasing
 
 - `app/build.sh`: builds `CallRec.app` and `build/CallRec.zip` (needs only the Xcode Command Line Tools).
+- `python3 -m unittest discover tests`: tests for the transcript logic (SRT parsing, echo filter, mute ranges, the `list` preview). They need only Python 3.11, no Mac, tools or models.
 - `./release.sh`: builds the app, pins its sha256 in `install.sh`, lays the files out as a local release to test the installer against (`CALLREC_RELEASE_URL=file://...`), and prints the commands that publish it. It does not publish anything itself.
 - The tools (ffmpeg, ffprobe, whisper-cli, callrec-mic) were built once and stay as they are; to rebuild them, raise `TOOLS_REVISION` in `setup.sh` and `tools/build-tools.sh`, set `TOOLS_TAG` in `setup.sh` to the new release, and run `./release.sh`.
 

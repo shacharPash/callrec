@@ -1686,7 +1686,7 @@ def list_recordings() -> None:
             dur = probe(call_file(folder))[0]
         preview = ""
         if md.exists():
-            text = md.read_text(encoding="utf-8", errors="replace").replace("\ufffd", "").split("---", 1)[-1]
+            text = md.read_text(encoding="utf-8", errors="replace").replace("\ufffd", "").split("\n---\n", 1)[-1]
             text = re.sub(r"\*\*(.+?)\*\* \(\d\d:\d\d:\d\d\):", r"\1:", text)
             preview = re.sub(r"\(\d\d:\d\d:\d\d\)|\s+", " ", text).strip()[:70]
         print(f"{state} {folder.name:<32} {fmt_dur(dur or 0):>8}  {meta.get('language', ''):<3} {preview}")

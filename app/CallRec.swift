@@ -549,10 +549,10 @@ struct MenuContent: View {
 
     var body: some View {
         Group {
-            Text(engine.statusLine)
-            if let w = engine.warning {
-                Text("⚠︎ " + w)
-            }
+            // The app's name opens the app, which is the Recordings window (CallRec has no other window).
+            Button("CallRec") { showRecordings() }
+                .keyboardShortcut("o")
+            Divider()
             if let version = updater.available {
                 let inCall = engine.isRecording || engine.phase == .paused || engine.phase == .saving
                 Button { updater.confirmAndUpdate() } label: {
@@ -561,8 +561,13 @@ struct MenuContent: View {
                           : "Update to CallRec \(version)…", systemImage: "arrow.down.circle")
                 }
                 .disabled(updater.updating || !updater.free)
+                Divider()
             }
-            Divider()
+            // The status sits with the recording controls it describes.
+            Text(engine.statusLine)
+            if let w = engine.warning {
+                Text("⚠︎ " + w)
+            }
             switch engine.phase {
             case .recording:
                 Button { engine.stopRecording() } label: {
@@ -594,7 +599,6 @@ struct MenuContent: View {
             Button { showRecordings() } label: {
                 Label("Show all recordings…", systemImage: "list.bullet")
             }
-            .keyboardShortcut("o")
             Button {
                 showRecordings()
                 DispatchQueue.main.async { library.chooseFiles() }

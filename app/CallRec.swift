@@ -524,6 +524,17 @@ final class Engine: ObservableObject {
         }
     }
 
+    /// The icon next to the status line in the menu.
+    var statusIcon: String {
+        switch phase {
+        case .ready: return "checkmark.circle"
+        case .paused: return "pause.circle"
+        case .recording: return mutedMe ? "mic.slash" : "record.circle"
+        case .needsSetup, .failed: return "exclamationmark.triangle"
+        case .starting, .settingUp, .saving: return "ellipsis.circle"
+        }
+    }
+
     var icon: String {
         if warning != nil { return "exclamationmark.triangle.fill" }
         switch phase {
@@ -547,11 +558,20 @@ struct MenuContent: View {
         NSApp.activate(ignoringOtherApps: true)
     }
 
+    /// The app's own icon at menu size, for the row that opens the app.
+    var appIcon: NSImage {
+        let icon = (NSApp.applicationIconImage ?? NSImage()).copy() as! NSImage
+        icon.size = NSSize(width: 16, height: 16)
+        return icon
+    }
+
     var body: some View {
         Group {
             // The app's name opens the app, which is the Recordings window (CallRec has no other window).
-            Button("CallRec") { showRecordings() }
-                .keyboardShortcut("o")
+            Button { showRecordings() } label: {
+                Label { Text("CallRec") } icon: { Image(nsImage: appIcon) }
+            }
+            .keyboardShortcut("o")
             Divider()
             if let version = updater.available {
                 let inCall = engine.isRecording || engine.phase == .paused || engine.phase == .saving
@@ -564,9 +584,9 @@ struct MenuContent: View {
                 Divider()
             }
             // The status sits with the recording controls it describes.
-            Text(engine.statusLine)
+            Label(engine.statusLine, systemImage: engine.statusIcon)
             if let w = engine.warning {
-                Text("⚠︎ " + w)
+                Label(w, systemImage: "exclamationmark.triangle")
             }
             switch engine.phase {
             case .recording:

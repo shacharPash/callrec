@@ -558,20 +558,12 @@ struct MenuContent: View {
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    /// The app's own icon at menu size, for the row that opens the app.
-    var appIcon: NSImage {
-        let icon = (NSApp.applicationIconImage ?? NSImage()).copy() as! NSImage
-        icon.size = NSSize(width: 16, height: 16)
-        return icon
-    }
-
     var body: some View {
         Group {
             // The app's name opens the app, which is the Recordings window (CallRec has no other window).
             Button { showRecordings() } label: {
-                Label { Text("CallRec") } icon: { Image(nsImage: appIcon) }
+                Label("CallRec", systemImage: "waveform.circle")
             }
-            .keyboardShortcut("o")
             Divider()
             if let version = updater.available {
                 let inCall = engine.isRecording || engine.phase == .paused || engine.phase == .saving
@@ -619,6 +611,7 @@ struct MenuContent: View {
             Button { showRecordings() } label: {
                 Label("Show all recordings…", systemImage: "list.bullet")
             }
+            .keyboardShortcut("o")
             Button {
                 showRecordings()
                 DispatchQueue.main.async { library.chooseFiles() }
